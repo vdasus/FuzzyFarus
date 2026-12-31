@@ -17,6 +17,7 @@ Tested with Far Manager 3 x64, build 6699.
 
 Download `FuzzyFarus.lua` from
 [Releases](https://github.com/vdasus/FuzzyFarus/releases/latest) and use **one** of the two places.
+If your browser or network blocks scripts, download the zip instead: it holds the same file.
 
 ### In the user profile (recommended)
 
