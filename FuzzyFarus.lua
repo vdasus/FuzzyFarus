@@ -287,8 +287,9 @@ end
 local function jump()
   local path = choose(loadHistory())
   if not path or panel.SetPanelDirectory(nil, 1, path) then return end
+  -- Keep comes first: Far focuses the first button, and the folder may only be offline.
   if far.Message("The folder is not available:\n" .. path .. "\n\nRemove it from the history?",
-      TITLE, "&Remove;&Keep", "w") == 1 then
+      TITLE, "&Keep;&Remove", "w") == 2 then
     local ok, deleted = pcall(removeFromHistory, path)
     if not (ok and deleted) then far.Message("The entry could not be removed.", TITLE, "OK", "w") end
   end

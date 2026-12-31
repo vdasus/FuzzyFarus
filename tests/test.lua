@@ -1,6 +1,9 @@
--- Tests of the matcher, outside Far: run "luajit tests/test.lua" in the repository root.
+-- Tests outside Far: run "luajit tests/test.lua" in the repository root. Needs the SQLite 3 library.
+local env = setmetatable({ far = { Flags = {} } }, { __index = _G }) -- the globals the script sees
+local jump
+function env.Macro(macro) jump = macro.action end
 local chunk = assert(loadfile("FuzzyFarus.lua"))
-setfenv(chunk, setmetatable({ Macro = function() end }, { __index = _G }))
+setfenv(chunk, env)
 local fuzzy = chunk()
 
 local function check(name, paths, query, expected)
@@ -27,3 +30,82 @@ check("upper case respects case", { [[C:\work\demo]], [[C:\work\Demo]] }, "Demo"
 check("camel case humps count as word starts", { [[C:\xfooxbar]], [[C:\xFooBar]] }, "fb", { [[C:\xFooBar]], [[C:\xfooxbar]] })
 check("diacritics are folded", { "C:\\\197\190uvis" }, "zuvis", { "C:\\\197\190uvis" })
 check("a consecutive run beats gaps", { [[C:\xaxbxc]], [[C:\xxabc]] }, "abc", { [[C:\xxabc]], [[C:\xaxbxc]] })
+
+-- Removing a dead entry: the real macro action with a stubbed Far and a temporary history.db.
+local ffi = require "ffi"
+ffi.cdef [[
+  int sqlite3_open_v2(const char*, void**, int, const char*);
+  int sqlite3_exec(void*, const char*, void*, void*, char**);
+  int sqlite3_prepare_v2(void*, const char*, int, void**, const char**);
+  int sqlite3_step(void*);
+  const char* sqlite3_column_text(void*, int);
+  int sqlite3_finalize(void*);
+  int sqlite3_close(void*);
+]]
+local sqlite = ffi.load(ffi.os == "Windows" and "sqlite3" or "libsqlite3.so.0")
+
+-- Jumps to a folder that is not available and presses the button (nil: Enter, the first button).
+-- Returns the ids of the history rows that are left.
+local function idsAfterFailedJump(button)
+  local profile, dead = os.tmpname(), [[C:\Work\it's gone]]
+  local file = profile .. "\\history.db"
+  local db, statement = ffi.new("void*[1]"), ffi.new("void*[1]")
+  assert(sqlite.sqlite3_open_v2(file, db, 6, nil) == 0) -- 6: read, write, create
+  -- The table as in Far (far/configdb.cpp). Only row 1 is the folder; 2 to 4 share its name.
+  assert(sqlite.sqlite3_exec(db[0], [[
+    CREATE TABLE history(id INTEGER PRIMARY KEY, kind INTEGER NOT NULL, key TEXT NOT NULL, type INTEGER NOT NULL,
+      lock INTEGER NOT NULL, name TEXT NOT NULL, time INTEGER NOT NULL, guid TEXT NOT NULL, file TEXT NOT NULL,
+      data TEXT NOT NULL);
+    INSERT INTO history VALUES
+      (1, 1, '', 0, 0, 'C:\Work\it''s gone', 1, '', '', ''),
+      (2, 1, '', 0, 0, 'C:\Work\it''s gone', 2, '11111111-2222-3333-4444-555555555555', '', ''),
+      (3, 0, '', 0, 0, 'C:\Work\it''s gone', 3, '', '', ''),
+      (4, 2, '', 0, 0, 'C:\Work\it''s gone', 4, '', '', ''),
+      (5, 1, '', 0, 0, 'C:\Work\demo', 5, '', '', '');
+  ]], nil, nil, nil) == 0)
+
+  env.win = {
+    GetEnv = function(name) return name == "FARLOCALPROFILE" and profile or "" end,
+    Uuid = function(id) return id end,
+  }
+  env.require = function()
+    return { cdef = ffi.cdef, new = ffi.new, load = function() return sqlite end }
+  end
+  env.panel = { SetPanelDirectory = function() return false end }
+  env.far.CreateSettings = function()
+    return { Enum = function() return { { Name = dead, PluginId = ("\0"):rep(16) } } end, Free = function() end }
+  end
+  env.far.AdvControl = function() return { Left = 0, Top = 0, Right = 79, Bottom = 24 } end
+  env.far.TruncPathStr = function(path) return path end
+  env.far.Dialog = function() return 2 end -- Enter in the edit line
+  local messages = 0
+  env.far.Message = function(_, _, buttons)
+    messages = messages + 1
+    local i = 0
+    for label in buttons:gmatch("[^;]+") do
+      i = i + 1
+      if not button or label:gsub("&", "") == button then return i end
+    end
+  end
+  jump()
+  assert(messages == 1, "expected one message, the question") -- a second one reports a failed removal
+
+  assert(sqlite.sqlite3_prepare_v2(db[0], "SELECT group_concat(id, ' ') FROM (SELECT id FROM history ORDER BY id)",
+    -1, statement, nil) == 0)
+  sqlite.sqlite3_step(statement[0])
+  local ids = ffi.string(sqlite.sqlite3_column_text(statement[0], 0))
+  sqlite.sqlite3_finalize(statement[0])
+  sqlite.sqlite3_close(db[0])
+  os.remove(file)
+  os.remove(profile)
+  return ids
+end
+
+local function checkIds(name, button, expected)
+  local got = idsAfterFailedJump(button)
+  if got ~= expected then error(("%s\n  expected: %s\n  got:      %s"):format(name, expected, got), 0) end
+  print("ok   " .. name)
+end
+
+checkIds("Enter on the question keeps the entry", nil, "1 2 3 4 5")
+checkIds("Remove deletes only the row of the folder", "Remove", "2 3 4 5")

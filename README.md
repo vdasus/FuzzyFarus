@@ -79,7 +79,8 @@ An update replaces the file, so set the key again after it.
 
 ## Development
 
-`luajit tests/test.lua` runs the matcher tests outside Far.
+`luajit tests/test.lua` runs the tests of the matcher and of the history removal outside Far.
+It needs the SQLite 3 library (`libsqlite3-0` on Debian and Ubuntu).
 
 ## Credits
 
