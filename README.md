@@ -68,10 +68,13 @@ An update replaces the file, so set the key again after it.
 
 ## Limitations
 
-- Only folders that Far remembers are found. The size of the history is set in Far:
-  `F9` → `Options` → `System settings`.
-- Far has no plugin API for deleting a history entry, so "Remove" deletes the row from Far's
-  `history.db` directly, through the `sqlite3.dll` that ships with Far.
+- Only folders that Far remembers are found. `Save folders history` must be on in
+  `F9` → `Options` → `System settings`. The limits are `History.FolderHistory.Count` (entries,
+  1000 by default) and `History.FolderHistory.Lifetime` (days, 90 by default); to change them,
+  type `far:config` in the Far command line.
+- Far has no plugin API for deleting a history entry. If you choose "Remove", the script deletes
+  that one row from Far's `history.db` through the `sqlite3.dll` that ships with Far. It never
+  writes to the database otherwise.
 
 ## Development
 
