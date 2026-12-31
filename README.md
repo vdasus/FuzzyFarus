@@ -18,7 +18,14 @@ Tested with Far Manager 3 x64, build 6699.
 Download `FuzzyFarus.lua` from
 [Releases](https://github.com/vdasus/FuzzyFarus/releases/latest) and use **one** of the two places.
 
-### Next to Far.exe
+### In the user profile (recommended)
+
+No administrator rights and no settings.
+
+1. Copy the script to `%APPDATA%\Far Manager\Profile\Macros\scripts`.
+2. Restart Far.
+
+### Alternative: next to Far.exe
 
 For all users of this Far, or for a portable Far. Under `C:\Program Files` this needs
 administrator rights.
@@ -35,13 +42,6 @@ administrator rights.
 
    If the file already exists, add `;%FARHOME%\Macros\scripts` to its `MacroPath`.
 3. Restart Far.
-
-### In the user profile
-
-No administrator rights and no settings.
-
-1. Copy the script to `%APPDATA%\Far Manager\Profile\Macros\scripts`.
-2. Restart Far.
 
 **Update:** replace the file and restart Far. **Remove:** delete the file.
 
