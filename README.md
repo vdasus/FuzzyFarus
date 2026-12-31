@@ -5,14 +5,7 @@ like `Ctrl+R` of [fzf](https://github.com/junegunn/fzf) in a terminal.
 
 Press `Ctrl+Alt+R`, type a few letters of the path, press `Enter`:
 
-```
-╔════════════════ FuzzyFarus 2/214 ════════════════╗
-║ deapp                                            ║
-╟──────────────────────────────────────────────────╢
-║  C:\Work\demo.app                                ║
-║  C:\Work\demo.app\docs                           ║
-╚══════════════════════════════════════════════════╝
-```
+![FuzzyFarus: Ctrl+Alt+R opens the list, a few letters find the folder, Enter goes to it](docs/images/demo.gif)
 
 It is a single Lua script. It needs only LuaMacro, which ships with Far:
 no `fzf.exe`, no other plugin, no index to build. The folders come from Far's own
