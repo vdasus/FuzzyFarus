@@ -1,0 +1,102 @@
+# FuzzyFarus
+
+Fuzzy jump to a recently visited folder in [Far Manager 3](https://www.farmanager.com/),
+like `Ctrl+R` of [fzf](https://github.com/junegunn/fzf) in a terminal.
+
+Press `Ctrl+Alt+R`, type a few letters of the path, press `Enter`:
+
+```
+╔════════════════ FuzzyFarus 2/214 ════════════════╗
+║ deapp                                            ║
+╟──────────────────────────────────────────────────╢
+║  C:\Work\demo.app                                ║
+║  C:\Work\demo.app\docs                           ║
+╚══════════════════════════════════════════════════╝
+```
+
+It is a single Lua script. It needs only LuaMacro, which ships with Far:
+no `fzf.exe`, no other plugin, no index to build. The folders come from Far's own
+folder history.
+
+Tested with Far Manager 3 x64, build 6699.
+
+## Install
+
+Download `FuzzyFarus.lua` from
+[Releases](https://github.com/vdasus/FuzzyFarus/releases/latest) and use **one** of the two places.
+
+### Next to Far.exe
+
+For all users of this Far, or for a portable Far. Under `C:\Program Files` this needs
+administrator rights.
+
+1. Copy the script to `Macros\scripts` in the Far folder (create the folders if they do not
+   exist), for example `C:\Program Files\Far Manager\Macros\scripts\FuzzyFarus.lua`.
+2. LuaMacro does not look there by default. Create the file `Plugins\LuaMacro\luamacro.ini` in
+   the Far folder with this text:
+
+   ```ini
+   [General]
+   MacroPath = %FARPROFILE%\Macros\scripts;%FARHOME%\Macros\scripts
+   ```
+
+   If the file already exists, add `;%FARHOME%\Macros\scripts` to its `MacroPath`.
+3. Restart Far.
+
+### In the user profile
+
+No administrator rights and no settings.
+
+1. Copy the script to `%APPDATA%\Far Manager\Profile\Macros\scripts`.
+2. Restart Far.
+
+**Update:** replace the file and restart Far. **Remove:** delete the file.
+
+## Use
+
+| Key | Action |
+|---|---|
+| `Ctrl+Alt+R` | Open the list in the panels, most recent folders first |
+| `Up`, `Down`, `PgUp`, `PgDn` | Move in the list |
+| `Enter` | Go to the folder in the active panel |
+| `Esc` | Close, change nothing |
+
+- The letters must appear in the path in the same order; gaps are allowed.
+- A space separates words that must all match, in any order: `docs demo`.
+- Lower case matches any case; a word with an upper-case letter is case-sensitive.
+- Diacritics are optional: `zuvis` finds `Žuvis`.
+- The best match comes first; equal matches are ordered by the last visit.
+- Plugin panels (archives, SFTP and so on) are not listed.
+- If a folder no longer exists or cannot be reached, FuzzyFarus says so and offers to remove it
+  from the history.
+
+To change the hotkey, edit the line `local KEY = "CtrlAltR"` at the top of the script.
+An update replaces the file, so set the key again after it.
+
+## Limitations
+
+- Only folders that Far remembers are found. The size of the history is set in Far:
+  `F9` → `Options` → `System settings`.
+- Far has no plugin API for deleting a history entry, so "Remove" deletes the row from Far's
+  `history.db` directly, through the `sqlite3.dll` that ships with Far.
+
+## Development
+
+`luajit tests/test.lua` runs the matcher tests outside Far.
+
+## Credits
+
+The matching algorithm is a port of FuzzyMatchV2 with the `path` scheme from
+[fzf](https://github.com/junegunn/fzf) by Junegunn Choi, MIT license. FuzzyFarus is not
+affiliated with or endorsed by the fzf project. A .NET port of the same algorithm is in
+[Searchus](https://github.com/vdasus/Searchus).
+
+## Authorship
+
+The code and documentation in this repository are written by Claude (an AI
+model by Anthropic) under the supervision of vdasus, who sets the
+direction, reviews the work and decides what goes in.
+
+## License
+
+[MIT](LICENSE) © vdasus. Provided "as is", without warranty of any kind; use it at your own risk.

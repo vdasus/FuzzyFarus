@@ -1,3 +1,9 @@
 # Local only, never pushed: filled copies with internal detail, exports, scratch output.
 /temp/
 /wiki/
+/CLAUDE.local.md
+/.claude/commands/stash.md
+/.claude/commands/decisions.md
+/.claude/commands/gotcha.md
+/.claude/commands/env.md
+/docs/*-handoff-*.md
