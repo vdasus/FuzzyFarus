@@ -8,7 +8,7 @@
 
 local KEY = "CtrlAltR" -- the hotkey, in Far macro notation
 
-local VERSION = "0.1.0"
+local VERSION = "1.0.0"
 local TITLE = "FuzzyFarus"
 
 ---------------------------------------------------------------- matcher (fzf)
