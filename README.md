@@ -67,6 +67,17 @@ administrator rights.
 To change the hotkey, edit the line `local KEY = "CtrlAltR"` at the top of the script.
 An update replaces the file, so set the key again after it.
 
+## Optional: open the folder in WSL
+
+FuzzyFarus itself does not need WSL. Install this extra only if you use WSL and want it.
+
+[`extras/OpenInWsl.lua`](extras/OpenInWsl.lua) is a separate, optional script: `Ctrl+Alt+W` opens
+the folder of the active panel in the default WSL distribution, in Windows Terminal. It is not part
+of the release; copy it to the same folder as `FuzzyFarus.lua` and restart Far. It needs WSL and
+Windows Terminal (`wt.exe`). Text already typed in the Far command line is replaced.
+
+![OpenInWsl: jump to a folder with FuzzyFarus, then Ctrl+Alt+W opens it in WSL (the terminal window is illustrated)](docs/images/open-in-wsl.gif)
+
 ## Limitations
 
 - Only folders that Far remembers are found. `Save folders history` must be on in

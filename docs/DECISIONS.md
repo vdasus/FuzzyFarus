@@ -19,3 +19,7 @@ After a failed jump the user may remove the entry; the script deletes the row th
 ## 2026-12-31 MIT license
 
 **Why:** the author must be credited, and the fzf code requires its MIT notice anyway.
+
+## 2026-12-31 Opening a folder in WSL is a separate script in extras/
+
+`extras/OpenInWsl.lua` opens the current folder in Windows Terminal; it is not in the release zip. **Why:** it acts on the current panel, not on the history, and not every user has WSL. An option in `FuzzyFarus.lua` would be lost on every update, because an update replaces the file.
