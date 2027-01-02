@@ -23,3 +23,11 @@ After a failed jump the user may remove the entry; the script deletes the row th
 ## 2026-12-31 Opening a folder in WSL is a separate script in extras/
 
 `extras/OpenInWsl.lua` opens the current folder in Windows Terminal; it is not in the release zip. **Why:** it acts on the current panel, not on the history, and not every user has WSL. An option in `FuzzyFarus.lua` would be lost on every update, because an update replaces the file.
+
+## 2027-01-02 Shift+Enter in the list runs the OpenInWsl macro when it is installed
+
+FuzzyFarus looks for the macro by its `id` and calls its action after the jump; without the extra the key keeps its standard Far action (insert the name of the current file). **Why:** it saves one key press, and the WSL command stays in the extra. A search by hotkey would break when the user changes `KEY` and could run an unrelated macro.
+
+## 2027-01-02 The optional script is a separate zip in the release
+
+`FuzzyFarus-v<version>-optional.zip` holds `OpenInWsl.lua`; the main zip stays without it. **Why:** users find the extra next to the main download, and those without WSL do not get it.

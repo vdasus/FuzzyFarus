@@ -5,6 +5,7 @@
 local KEY = "CtrlAltW" -- the hotkey, in Far macro notation
 
 Macro {
+  id = "3E0C7A52-94B1-4D0F-8C66-5A1B7F2D9E43"; -- FuzzyFarus finds the macro by it for Shift+Enter
   description = "Open the current folder in WSL";
   area = "Shell";
   key = KEY;

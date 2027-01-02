@@ -10,6 +10,7 @@ local KEY = "CtrlAltR" -- the hotkey, in Far macro notation
 
 local VERSION = "1.0.0"
 local TITLE = "FuzzyFarus"
+local OPEN_IN_WSL_ID = "3E0C7A52-94B1-4D0F-8C66-5A1B7F2D9E43" -- the macro id in extras/OpenInWsl.lua
 
 ---------------------------------------------------------------- matcher (fzf)
 
@@ -236,14 +237,26 @@ local function removeFromHistory(path)
   return deleted
 end
 
--- Shows the dialog; returns the chosen path or nil.
-local function choose(items)
+-- The action of the optional script extras/OpenInWsl.lua, or nil when it is not installed.
+local function findOpenInWsl()
+  local i, macro = 1, mf.GetMacroCopy(1)
+  while macro do
+    if macro.id == OPEN_IN_WSL_ID then return macro.action end
+    i = i + 1
+    macro = mf.GetMacroCopy(i)
+  end
+end
+
+-- Shows the dialog; returns the chosen path or nil, and true when Shift+Enter chose it.
+-- Shift+Enter works only if canOpen is set.
+local function choose(items, canOpen)
   local ID_BOX, ID_EDIT, ID_LIST = 1, 2, 4
   local screen = far.AdvControl("ACTL_GETFARRECT")
   local width = min(screen.Right - screen.Left + 1 - 4, 120)
   local height = min(screen.Bottom - screen.Top + 1 - 2, 30)
   local listHeight = height - 6
   local found = items
+  local open = false
 
   local function rows()
     local list = {}
@@ -260,8 +273,14 @@ local function choose(items)
       if found[1] then dlg:send("DM_LISTSETCURPOS", ID_LIST, { SelectPos = 1, TopPos = 1 }) end
       dlg:send("DM_SETTEXT", ID_BOX, title())
       dlg:send("DM_ENABLEREDRAW", 1)
-    elseif msg == F.DN_CONTROLINPUT and id == ID_EDIT and found[1] then
-      local step = ({ Up = -1, Down = 1, PgUp = -listHeight, PgDn = listHeight })[far.InputRecordToName(param) or ""]
+    elseif msg == F.DN_CONTROLINPUT and found[1] then
+      local key = far.InputRecordToName(param) or ""
+      if canOpen and (key == "ShiftEnter" or key == "ShiftNumEnter") then
+        open = true
+        dlg:send("DM_CLOSE", ID_EDIT)
+        return true
+      end
+      local step = id == ID_EDIT and ({ Up = -1, Down = 1, PgUp = -listHeight, PgDn = listHeight })[key]
       if step then
         local pos = dlg:send("DM_LISTGETCURPOS", ID_LIST).SelectPos + step
         dlg:send("DM_LISTSETCURPOS", ID_LIST, { SelectPos = max(1, min(#found, pos)) })
@@ -280,13 +299,18 @@ local function choose(items)
     dialogItems, 0, onEvent)
   if id == ID_EDIT or id == ID_LIST then
     local item = found[dialogItems[ID_LIST][6].SelectIndex or 1]
-    return item and item.path
+    return item and item.path, open
   end
 end
 
 local function jump()
-  local path = choose(loadHistory())
-  if not path or panel.SetPanelDirectory(nil, 1, path) then return end
+  local openInWsl = findOpenInWsl()
+  local path, open = choose(loadHistory(), openInWsl ~= nil)
+  if not path then return end
+  if panel.SetPanelDirectory(nil, 1, path) then
+    if open then openInWsl() end
+    return
+  end
   -- Keep comes first: Far focuses the first button, and the folder may only be offline.
   if far.Message("The folder is not available:\n" .. path .. "\n\nRemove it from the history?",
       TITLE, "&Keep;&Remove", "w") == 2 then

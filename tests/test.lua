@@ -71,6 +71,7 @@ local function idsAfterFailedJump(button)
   env.require = function()
     return { cdef = ffi.cdef, new = ffi.new, load = function() return sqlite end }
   end
+  env.mf = { GetMacroCopy = function() end } -- no other macros
   env.panel = { SetPanelDirectory = function() return false end }
   env.far.CreateSettings = function()
     return { Enum = function() return { { Name = dead, PluginId = ("\0"):rep(16) } } end, Free = function() end }
@@ -109,3 +110,42 @@ end
 
 checkIds("Enter on the question keeps the entry", nil, "1 2 3 4 5")
 checkIds("Remove deletes only the row of the folder", "Remove", "2 3 4 5")
+
+-- Shift+Enter: the real dialog handler and the real extras/OpenInWsl.lua with a stubbed Far.
+-- Returns what happened, in order.
+local function shiftEnter(installed, available)
+  local log, macros = {}, { { id = "<no id>", action = function() log[#log + 1] = "wrong macro" end } }
+  env.far.Flags.DN_EDITCHANGE, env.far.Flags.DN_CONTROLINPUT = 1, 2
+  env.mf = { GetMacroCopy = function(i) return macros[i] end }
+  env.panel = {
+    SetPanelDirectory = function(_, _, path) log[#log + 1] = "go " .. path; return available end,
+    SetCmdLine = function(_, text) log[#log + 1] = text end,
+  }
+  env.Keys = function(key) log[#log + 1] = key end
+  env.far.InputRecordToName = function(name) return name end
+  env.far.Message = function() log[#log + 1] = "question"; return 1 end
+  env.far.Dialog = function(_, _, _, _, _, _, _, _, onEvent)
+    local result = -1 -- Esc, unless the handler closes the dialog
+    local dlg = { send = function(_, msg, id) if msg == "DM_CLOSE" then result = id end end }
+    onEvent(dlg, 2, 2, "ShiftEnter")
+    return result
+  end
+  if installed then
+    local extra = assert(loadfile("extras/OpenInWsl.lua"))
+    setfenv(extra, setmetatable({ Macro = function(macro) macros[2] = macro end }, { __index = env }))
+    extra()
+  end
+  jump()
+  return table.concat(log, "|")
+end
+
+local function checkShiftEnter(name, installed, available, expected)
+  local got = shiftEnter(installed, available)
+  if got ~= expected then error(("%s\n  expected: %s\n  got:      %s"):format(name, expected, got), 0) end
+  print("ok   " .. name)
+end
+
+local go = [[go C:\Work\it's gone]]
+checkShiftEnter("Shift+Enter goes to the folder and opens it in WSL", true, true, go .. "|wt -d . wsl|Enter")
+checkShiftEnter("Shift+Enter is left to Far without the extra", false, true, "")
+checkShiftEnter("Shift+Enter opens nothing when the folder is not available", true, false, go .. "|question")

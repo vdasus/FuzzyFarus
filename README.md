@@ -53,6 +53,7 @@ administrator rights.
 | `Ctrl+Alt+R` | Open the list in the panels, most recent folders first |
 | `Up`, `Down`, `PgUp`, `PgDn` | Move in the list |
 | `Enter` | Go to the folder in the active panel |
+| `Shift+Enter` | Go to the folder and open it in WSL; only with the [optional script](#optional-open-the-folder-in-wsl) |
 | `Esc` | Close, change nothing |
 
 - The letters must appear in the path in the same order; gaps are allowed.
@@ -72,9 +73,13 @@ An update replaces the file, so set the key again after it.
 FuzzyFarus itself does not need WSL. Install this extra only if you use WSL and want it.
 
 [`extras/OpenInWsl.lua`](extras/OpenInWsl.lua) is a separate, optional script: `Ctrl+Alt+W` opens
-the folder of the active panel in the default WSL distribution, in Windows Terminal. It is not part
-of the release; copy it to the same folder as `FuzzyFarus.lua` and restart Far. It needs WSL and
-Windows Terminal (`wt.exe`). Text already typed in the Far command line is replaced.
+the folder of the active panel in the default WSL distribution, in Windows Terminal. Download
+`FuzzyFarus-v<version>-optional.zip` from
+[Releases](https://github.com/vdasus/FuzzyFarus/releases/latest), copy `OpenInWsl.lua` from it to
+the same folder as `FuzzyFarus.lua` and restart Far. It needs WSL and Windows Terminal (`wt.exe`).
+With it installed, `Shift+Enter` in the FuzzyFarus list goes to the folder and opens it in WSL in
+one step; without it, Far handles `Shift+Enter` itself and inserts the name of the current file into
+the search line. Text already typed in the Far command line is replaced.
 
 ![OpenInWsl: jump to a folder with FuzzyFarus, then Ctrl+Alt+W opens it in WSL (the terminal window is illustrated)](docs/images/open-in-wsl.gif)
 
