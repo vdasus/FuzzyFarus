@@ -8,7 +8,7 @@
 
 local KEY = "CtrlAltR" -- the hotkey, in Far macro notation
 
-local VERSION = "1.0.0"
+local VERSION = "1.1.0"
 local TITLE = "FuzzyFarus"
 local OPEN_IN_WSL_ID = "3E0C7A52-94B1-4D0F-8C66-5A1B7F2D9E43" -- the macro id in extras/OpenInWsl.lua
 
