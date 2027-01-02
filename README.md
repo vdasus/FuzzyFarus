@@ -74,7 +74,7 @@ FuzzyFarus itself does not need WSL. Install this extra only if you use WSL and 
 
 [`extras/OpenInWsl.lua`](extras/OpenInWsl.lua) is a separate, optional script: `Ctrl+Alt+W` opens
 the folder of the active panel in the default WSL distribution, in Windows Terminal. Download
-`FuzzyFarus-v<version>-optional.zip` from
+`OpenInWsl-v<version>-extra-optional.zip` from
 [Releases](https://github.com/vdasus/FuzzyFarus/releases/latest), copy `OpenInWsl.lua` from it to
 the same folder as `FuzzyFarus.lua` and restart Far. It needs WSL and Windows Terminal (`wt.exe`).
 With it installed, `Shift+Enter` in the FuzzyFarus list goes to the folder and opens it in WSL in

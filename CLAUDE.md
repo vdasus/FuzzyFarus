@@ -8,7 +8,7 @@ Fuzzy jump to a folder from the Far Manager 3 folder history: one LuaMacro scrip
 - No build step.
 - Test: `luajit tests/test.lua` in the repository root. It covers the matcher and the removal of a history entry; the dialog is not covered.
 - Run: copy `FuzzyFarus.lua` into a LuaMacro script folder and restart Far, see [README](README.md#install).
-- Release: set `VERSION` in `FuzzyFarus.lua`, commit, push the tag `v<version>`; CI attaches the script, a zip with it and a zip with the optional script (`*-optional.zip`) to a GitHub release.
+- Release: set `VERSION` in `FuzzyFarus.lua`, commit, push the tag `v<version>`; CI attaches the script, a zip with it and a zip with the optional script (`OpenInWsl-v<version>-extra-optional.zip`) to a GitHub release.
 
 ## Environment
 

@@ -30,7 +30,7 @@ jobs:
       - name: Check that the tag matches the version in the script
         run: grep -qF "local VERSION = \"${GITHUB_REF_NAME#v}\"" FuzzyFarus.lua
       - run: zip "FuzzyFarus-$GITHUB_REF_NAME.zip" FuzzyFarus.lua LICENSE
-      - run: zip -j "FuzzyFarus-$GITHUB_REF_NAME-optional.zip" extras/OpenInWsl.lua LICENSE
-      - run: gh release create "$GITHUB_REF_NAME" FuzzyFarus.lua "FuzzyFarus-$GITHUB_REF_NAME.zip" "FuzzyFarus-$GITHUB_REF_NAME-optional.zip" --title "FuzzyFarus $GITHUB_REF_NAME" --generate-notes
+      - run: zip -j "OpenInWsl-$GITHUB_REF_NAME-extra-optional.zip" extras/OpenInWsl.lua LICENSE
+      - run: gh release create "$GITHUB_REF_NAME" FuzzyFarus.lua "FuzzyFarus-$GITHUB_REF_NAME.zip" "OpenInWsl-$GITHUB_REF_NAME-extra-optional.zip" --title "FuzzyFarus $GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

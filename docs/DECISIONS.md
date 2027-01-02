@@ -30,4 +30,4 @@ FuzzyFarus looks for the macro by its `id` and calls its action after the jump; 
 
 ## 2027-01-02 The optional script is a separate zip in the release
 
-`FuzzyFarus-v<version>-optional.zip` holds `OpenInWsl.lua`; the main zip stays without it. **Why:** users find the extra next to the main download, and those without WSL do not get it.
+`OpenInWsl-v<version>-extra-optional.zip` holds `OpenInWsl.lua`; the main zip stays without it. **Why:** users find the extra next to the main download, and those without WSL do not get it.
